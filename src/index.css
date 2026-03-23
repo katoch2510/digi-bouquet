@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .glass {
+    @apply bg-white/60 backdrop-blur-xl border border-pink-200 shadow-[0_8px_32px_rgba(255,105,180,0.15)];
+  }
+  .glass-dark {
+    @apply bg-pink-50/70 backdrop-blur-lg border border-pink-300 shadow-[0_8px_32px_rgba(255,105,180,0.2)];
+  }
+  .neon-text-pink {
+    text-shadow: 0 0 10px rgba(255,0,255,0.7), 0 0 20px rgba(255,0,255,0.4);
+  }
+  .neon-text-purple {
+    text-shadow: 0 0 10px rgba(176,38,255,0.7), 0 0 20px rgba(176,38,255,0.4);
+  }
+}
+
+body {
+  background: linear-gradient(135deg, #ffb3d9 0%, #ffe4e1 100%);
+  background-attachment: fixed;
+  color: #4a0404;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+}
