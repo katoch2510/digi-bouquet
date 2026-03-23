@@ -9,15 +9,19 @@ export default function Share() {
   const [isRevealing, setIsRevealing] = useState(false);
   const [generatedLink, setGeneratedLink] = useState("");
   const [typedMessage, setTypedMessage] = useState("");
+
   const navigate = useNavigate();
   const location = useLocation();
+
   const bouquet = location.state?.bouquet || [];
   const initialRecipient = location.state?.recipient || '';
   const [recipient, setRecipient] = useState(initialRecipient);
 
+  // ✨ typing effect
   useEffect(() => {
     let currentLength = 0;
     setTypedMessage("");
+
     const interval = setInterval(() => {
       if (currentLength < message.length) {
         setTypedMessage(prev => prev + message.charAt(currentLength));
@@ -25,7 +29,8 @@ export default function Share() {
       } else {
         clearInterval(interval);
       }
-    }, 50);
+    }, 40);
+
     return () => clearInterval(interval);
   }, [message]);
 
@@ -38,21 +43,32 @@ export default function Share() {
 
   const currentThemeClasses = themes[theme];
 
+  // 🚀 FINAL FIXED FUNCTION
   const handleReveal = () => {
     setIsRevealing(true);
 
     setTimeout(() => {
-      // ✅ CLEAN ENCODING (NO btoa, NO double encoding)
-      const shareData = { bouquet, message, theme, recipient };
+      try {
+        const shareData = { bouquet, message, theme, recipient };
 
-      const encoded = encodeURIComponent(JSON.stringify(shareData));
+        // ✅ correct encoding (NO btoa)
+        const encoded = encodeURIComponent(JSON.stringify(shareData));
 
-      const url = `${window.location.origin}/view?data=${encoded}`;
+        // ✅ clean base URL
+        const baseUrl = window.location.origin;
 
-      console.log("Generated URL:", url); // 🔥 debug
+        const url = `${baseUrl}/view?data=${encoded}`;
 
-      setGeneratedLink(url);
-    }, 2000); // ⏱️ reduced delay for performance
+        console.log("Generated URL:", url);
+
+        // ✅ prevent duplication bug
+        setGeneratedLink("");
+        setGeneratedLink(url);
+
+      } catch (error) {
+        console.error("Error generating link:", error);
+      }
+    }, 1500);
   };
 
   return (
@@ -61,55 +77,91 @@ export default function Share() {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 1.1 }}
       transition={{ duration: 0.5 }}
-      className="min-h-screen p-4 py-24 md:p-8 flex flex-col-reverse md:flex-row items-center justify-center gap-6 md:gap-12 max-w-7xl mx-auto relative z-10"
+      className="min-h-screen p-4 py-20 md:p-8 flex flex-col-reverse md:flex-row items-center justify-center gap-6 md:gap-12 max-w-7xl mx-auto relative z-10"
     >
+
+      {/* 🔥 Loading Screen */}
       <AnimatePresence>
         {isRevealing && !generatedLink && (
-          <motion.div className="fixed inset-0 z-50 bg-black flex items-center justify-center px-4">
+          <motion.div className="fixed inset-0 z-50 bg-black flex items-center justify-center">
             <div className="text-center">
-              <CheckCircle2 className="w-16 h-16 text-neonPink mx-auto mb-6" />
-              <h2 className="text-3xl font-bold text-white mb-2">Bouquet Ready</h2>
-              <p className="text-neonPink">Generating link...</p>
+              <CheckCircle2 className="w-16 h-16 text-pink-500 mx-auto mb-4" />
+              <h2 className="text-2xl text-white">Generating Link...</h2>
             </div>
           </motion.div>
         )}
-        
+
+        {/* 🔥 Result Screen */}
         {generatedLink && (
-          <motion.div className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center px-6">
-             <CheckCircle2 className="w-20 h-20 text-green-400 mb-6" />
-             <h2 className="text-3xl font-bold text-white mb-8 text-center">Bouquet Ready!</h2>
+          <motion.div className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center px-4">
+            
+            <CheckCircle2 className="w-16 h-16 text-green-400 mb-4" />
 
-             <div className="flex gap-2 items-center bg-white/5 p-3 rounded-xl border border-white/20 w-full max-w-lg">
-                <input readOnly value={generatedLink} className="bg-transparent text-white w-full outline-none text-sm px-2" />
-                <button 
-                  onClick={() => {
-                    navigator.clipboard.writeText(generatedLink);
-                    alert("Copied!");
-                  }} 
-                  className="px-4 py-2 bg-pink-500 text-white rounded-lg"
-                >
-                  Copy
-                </button>
-             </div>
+            <h2 className="text-2xl text-white mb-6 text-center">
+              Bouquet Ready 🎉
+            </h2>
 
-             <button onClick={() => navigate('/')} className="mt-6 text-gray-400">
-               Return Home
-             </button>
+            <div className="flex items-center gap-2 bg-white/10 p-3 rounded-lg w-full max-w-md">
+              <input
+                readOnly
+                value={generatedLink}
+                className="bg-transparent text-white w-full outline-none text-sm"
+              />
+
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(generatedLink);
+                  alert("Copied!");
+                }}
+                className="bg-pink-500 px-4 py-2 rounded text-white"
+              >
+                Copy
+              </button>
+            </div>
+
+            <button
+              onClick={() => navigate('/')}
+              className="mt-6 text-gray-400 hover:text-white"
+            >
+              Return Home
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* UI SAME AS BEFORE */}
+      {/* 🔥 LEFT SIDE FORM */}
       <div className="w-full max-w-md">
-        <h2 className="text-xl font-bold mb-4 text-white">Personalize</h2>
+        <h2 className="text-xl text-white mb-4">Personalize</h2>
 
-        <input value={recipient} onChange={(e)=>setRecipient(e.target.value)} placeholder="Recipient" className="w-full p-2 mb-3" />
+        <input
+          value={recipient}
+          onChange={(e) => setRecipient(e.target.value)}
+          placeholder="Recipient"
+          className="w-full p-2 mb-3 rounded"
+        />
 
-        <textarea value={message} onChange={(e)=>setMessage(e.target.value)} className="w-full p-2 mb-3"/>
+        <textarea
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          className="w-full p-2 mb-3 rounded"
+        />
 
-        <button onClick={handleReveal} className="w-full bg-white text-black p-3 rounded">
+        <button
+          onClick={handleReveal}
+          className="w-full bg-white text-black p-3 rounded font-bold"
+        >
           Send Bouquet
         </button>
+      </div>
+
+      {/* 🔥 RIGHT SIDE PREVIEW */}
+      <div className="w-full max-w-md">
+        <h3 className="text-white mb-2">Preview</h3>
+
+        <div className={`p-6 rounded-xl border ${currentThemeClasses}`}>
+          {recipient && <h3 className="text-lg mb-2">Dear {recipient},</h3>}
+          <p>{typedMessage}</p>
+        </div>
       </div>
 
     </motion.div>
