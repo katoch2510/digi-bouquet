@@ -3,7 +3,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Billboard, useTexture, Float, Stars } from '@react-three/drei';
 import * as THREE from 'three';
 
-function Flower3D({ position, seed, image, color }) {
+function Flower3D({ position, seed, image, color, isMobile }) {
    // Legacy links don't have .image defined, map based on color:
    let safeImage = image;
    if (!safeImage) {
@@ -126,7 +126,7 @@ export default function ThreeBouquetViewer({ bouquet, isSharePage = false }) {
 
           {flowers.map((f, i) => (
              <React.Suspense key={i} fallback={null}>
-               <Flower3D position={f.position} image={f.image} color={f.color} seed={f.seed} />
+               <Flower3D position={f.position} image={f.image} color={f.color} seed={f.seed} isMobile={isMobile} />
              </React.Suspense>
           ))}
        </Canvas>
