@@ -43,8 +43,8 @@ export default function Share() {
     setTimeout(() => {
       // Serialize app state into URL
       const shareData = { bouquet, message, theme, recipient };
-      const base64Encoded = window.btoa(encodeURIComponent(JSON.stringify(shareData)));
-      const url = `${window.location.origin}/view?data=${encodeURIComponent(base64Encoded)}`;
+      const encoded = encodeURIComponent(JSON.stringify(shareData));
+      const url = `${window.location.origin}/view?data=${encoded}`;
       setGeneratedLink(url);
     }, 3500);
   };
