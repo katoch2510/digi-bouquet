@@ -23,8 +23,6 @@ export default function Landing() {
       <div className="h-screen w-full flex flex-col items-center justify-center p-6 relative">
         <FloatingElement size="xl" color="purple" initialPosition={{ x: -250, y: -150 }} delay={0} />
         <FloatingElement size="lg" color="pink" initialPosition={{ x: 300, y: 100 }} delay={1} />
-        <FloatingElement size="md" color="white" initialPosition={{ x: -150, y: 200 }} delay={2} />
-        <FloatingElement size="sm" color="pink" initialPosition={{ x: 200, y: -200 }} delay={3} />
 
         <motion.div style={{ y: yText, opacity: opacityText }} className="z-10 flex flex-col items-center">
           <motion.div className="mb-4 inline-flex items-center gap-2 px-4 py-2 rounded-full glass border-neonPink/30">
@@ -47,9 +45,6 @@ export default function Landing() {
             <button onClick={() => navigate('/builder')} className="w-full sm:w-auto group relative px-8 py-4 rounded-full text-lg font-bold overflow-hidden transition-all duration-300 hover:scale-105 active:scale-95 bg-white text-black hover:shadow-[0_0_40px_rgba(255,0,255,0.8)]">
               <span className="flex items-center justify-center gap-2 relative z-10">Create Bouquet <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" /></span>
               <div className="absolute inset-0 bg-gradient-to-r from-neonPink to-neonPurple opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
-            </button>
-            <button className="w-full sm:w-auto px-8 py-4 rounded-full text-lg font-semibold border border-white/20 text-white/80 hover:text-white hover:border-white/50 glass hover:bg-white/10 transition-all duration-300 text-center">
-              Explore Garden
             </button>
           </div>
         </motion.div>

@@ -8,9 +8,11 @@ import { Sparkles } from 'lucide-react';
 export default function Builder() {
   const [bouquet, setBouquet] = useState([]);
   const [recipient, setRecipient] = useState('');
+  const [theme, setTheme] = useState('cyberpunk');
   const navigate = useNavigate();
 
   const handleAddFlower = (flower) => {
+    if (bouquet.length >= 10) return; // Limit to 10 flowers
     setBouquet(prev => [...prev, { 
       ...flower, 
       instanceId: Math.random().toString(36).substr(2, 9),
@@ -19,6 +21,13 @@ export default function Builder() {
   };
 
   const handleClear = () => setBouquet([]);
+
+  const themes = [
+    { name: 'cyberpunk', label: 'Cyberpunk', color: 'from-pink-500 to-purple-500' },
+    { name: 'romantic', label: 'Romantic', color: 'from-rose-500 to-pink-500' },
+    { name: 'minimal', label: 'Minimal', color: 'from-gray-500 to-gray-300' },
+    { name: 'vintage', label: 'Vintage', color: 'from-amber-500 to-orange-500' }
+  ];
 
   return (
     <motion.div 
@@ -33,7 +42,7 @@ export default function Builder() {
           <h2 className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-rose-400 drop-shadow-sm">
             Craft Your Bouquet
           </h2>
-          <p className="text-pink-600 mt-2 text-base md:text-lg">Click to pick flora, drag to rotate your bouquet in real-time.</p>
+          <p className="text-pink-600 mt-2 text-base md:text-lg">Click to pick flora, drag to rotate your bouquet in real-time. ({bouquet.length}/10 flowers)</p>
           <input 
             type="text" 
             placeholder="Recipient's Name (Optional)..." 
@@ -42,11 +51,29 @@ export default function Builder() {
             maxLength={30}
             className="mt-6 px-4 py-3 w-full max-w-sm rounded-xl border border-pink-200 bg-white/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-400 text-pink-900 placeholder-pink-400 transition-all shadow-sm"
           />
+          <div className="mt-4">
+            <label className="block text-sm font-medium text-pink-700 mb-2">Card Theme</label>
+            <div className="flex gap-2 flex-wrap">
+              {themes.map((t) => (
+                <button
+                  key={t.name}
+                  onClick={() => setTheme(t.name)}
+                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                    theme === t.name
+                      ? 'bg-gradient-to-r ' + t.color + ' text-white shadow-lg'
+                      : 'bg-white/50 text-pink-700 hover:bg-white/70'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
         
         <button 
           disabled={bouquet.length === 0}
-          onClick={() => navigate('/share', { state: { bouquet, recipient } })}
+          onClick={() => navigate('/share', { state: { bouquet, recipient, theme } })}
           className="w-full md:w-auto group relative px-6 py-3 rounded-xl text-lg font-bold overflow-hidden transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed glass hover:bg-white/40"
         >
           <div className="absolute inset-0 bg-gradient-to-r from-pink-200 to-rose-200 opacity-0 group-hover:opacity-50 transition-opacity duration-300"></div>

@@ -46,8 +46,6 @@ export default function View() {
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
          <FloatingElement delay={0} size="sm" color="pink" initialPosition={{x: '10vw', y: '20vh'}} />
          <FloatingElement delay={2} size="md" color="purple" initialPosition={{x: '80vw', y: '15vh'}} />
-         <FloatingElement delay={4} size="sm" color="white" initialPosition={{x: '20vw', y: '70vh'}} />
-         <FloatingElement delay={1} size="lg" color="pink" initialPosition={{x: '85vw', y: '80vh'}} />
       </div>
 
       <motion.div 

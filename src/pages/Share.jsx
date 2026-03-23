@@ -5,7 +5,6 @@ import { Send, CheckCircle2 } from 'lucide-react';
 
 export default function Share() {
   const [message, setMessage] = useState("Wishing you all the best in the universe.");
-  const [theme, setTheme] = useState('cyberpunk');
   const [isRevealing, setIsRevealing] = useState(false);
   const [generatedLink, setGeneratedLink] = useState("");
   const [typedMessage, setTypedMessage] = useState("");
@@ -15,7 +14,9 @@ export default function Share() {
 
   const bouquet = location.state?.bouquet || [];
   const initialRecipient = location.state?.recipient || '';
+  const initialTheme = location.state?.theme || 'cyberpunk';
   const [recipient, setRecipient] = useState(initialRecipient);
+  const [theme, setTheme] = useState(initialTheme);
 
   // ✨ typing effect
   useEffect(() => {
