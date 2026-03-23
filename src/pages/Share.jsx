@@ -1,103 +1,169 @@
-import React, { useState } from "react";
-import { motion } from "framer-motion";
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Send, CheckCircle2 } from 'lucide-react';
 
-export default function Bouquet() {
-  const [message, setMessage] = useState(
-    "Wishing you all the best in the universe 💖"
-  );
-  const [theme, setTheme] = useState("romantic");
-  const [selectedImage, setSelectedImage] = useState(null);
+export default function Share() {
+  const [message, setMessage] = useState("Wishing you all the best in the universe.");
+  const [theme, setTheme] = useState('cyberpunk');
+  const [isRevealing, setIsRevealing] = useState(false);
+  const [generatedLink, setGeneratedLink] = useState("");
+  const [typedMessage, setTypedMessage] = useState("");
 
-  // 🎨 Themes
-  const themeStyles = {
-    romantic: "bg-pink-100 text-pink-700",
-    dark: "bg-black text-white",
-    neon:
-      "bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 text-white",
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const bouquet = location.state?.bouquet || [];
+  const initialRecipient = location.state?.recipient || '';
+  const [recipient, setRecipient] = useState(initialRecipient);
+
+  // ✨ typing effect
+  useEffect(() => {
+    let currentLength = 0;
+    setTypedMessage("");
+
+    const interval = setInterval(() => {
+      if (currentLength < message.length) {
+        setTypedMessage(prev => prev + message.charAt(currentLength));
+        currentLength++;
+      } else {
+        clearInterval(interval);
+      }
+    }, 40);
+
+    return () => clearInterval(interval);
+  }, [message]);
+
+  const themes = {
+    cyberpunk: 'bg-black/80 border-neonPink text-neonPink font-mono shadow-[0_0_30px_#ff00ff]',
+    romantic: 'bg-rose-950/80 border-rose-500 text-rose-200 font-serif shadow-[0_0_30px_#f43f5e]',
+    minimal: 'bg-white/10 border-white text-white font-sans backdrop-blur-md',
+    vintage: 'bg-amber-900/80 border-amber-600 text-amber-100 font-serif sepia shadow-xl'
   };
 
-  // 🌺 Flower list (from public/flowers)
-  const flowers = ["red_rose", "sunflower", "pink_tulip", "white_lily"];
+  const currentThemeClasses = themes[theme];
+
+  // 🚀 FINAL FIXED FUNCTION
+  const handleReveal = () => {
+    setIsRevealing(true);
+
+    setTimeout(() => {
+      try {
+        const shareData = { bouquet, message, theme, recipient };
+
+        // ✅ correct encoding (NO btoa)
+        const encoded = encodeURIComponent(JSON.stringify(shareData));
+
+        // ✅ clean base URL
+        const baseUrl = window.location.origin;
+
+        const url = `${baseUrl}/view?data=${encoded}`;
+
+        console.log("Generated URL:", url);
+
+        // ✅ prevent duplication bug
+        setGeneratedLink("");
+        setGeneratedLink(url);
+
+      } catch (error) {
+        console.error("Error generating link:", error);
+      }
+    }, 1500);
+  };
 
   return (
-    <div
-      className={`min-h-screen flex flex-col items-center justify-center p-6 transition-all duration-500 ${themeStyles[theme]}`}
+    <motion.div 
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 1.1 }}
+      transition={{ duration: 0.5 }}
+      className="min-h-screen p-4 py-20 md:p-8 flex flex-col-reverse md:flex-row items-center justify-center gap-6 md:gap-12 max-w-7xl mx-auto relative z-10"
     >
-      {/* 🌟 Title */}
-      <h1 className="text-3xl font-bold mb-4">💐 Digi Bouquet</h1>
 
-      {/* 🎛️ Theme Selector */}
-      <div className="flex gap-3 mb-6">
-        <button
-          onClick={() => setTheme("romantic")}
-          className="px-3 py-1 bg-pink-400 rounded"
-        >
-          Romantic
-        </button>
-        <button
-          onClick={() => setTheme("dark")}
-          className="px-3 py-1 bg-gray-800 text-white rounded"
-        >
-          Dark
-        </button>
-        <button
-          onClick={() => setTheme("neon")}
-          className="px-3 py-1 bg-purple-500 text-white rounded"
-        >
-          Neon
-        </button>
-      </div>
-
-      {/* ✍️ Message Input */}
-      <textarea
-        value={message}
-        onChange={(e) => setMessage(e.target.value)}
-        className="w-full max-w-md p-3 rounded-lg text-black mb-4"
-        placeholder="Write your message..."
-      />
-
-      {/* 🖼️ Image Upload */}
-      <input
-        type="file"
-        accept="image/*"
-        onChange={(e) => {
-          const file = e.target.files[0];
-          if (file) {
-            setSelectedImage(URL.createObjectURL(file));
-          }
-        }}
-        className="mb-4"
-      />
-
-      {/* 🌺 Flower Selection */}
-      <div className="flex gap-4 mb-6 flex-wrap justify-center">
-        {flowers.map((flower) => (
-          <img
-            key={flower}
-            src={`/flowers/${flower}.png`}
-            alt={flower}
-            className="w-20 cursor-pointer hover:scale-110 transition"
-            onClick={() => setSelectedImage(`/flowers/${flower}.png`)}
-          />
-        ))}
-      </div>
-
-      {/* 💐 Bouquet Preview */}
-      <motion.div
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        className="bg-white p-6 rounded-2xl shadow-xl text-center max-w-sm"
-      >
-        {selectedImage && (
-          <img
-            src={selectedImage}
-            alt="bouquet"
-            className="w-40 h-40 object-cover mx-auto rounded-xl mb-4"
-          />
+      {/* 🔥 Loading Screen */}
+      <AnimatePresence>
+        {isRevealing && !generatedLink && (
+          <motion.div className="fixed inset-0 z-50 bg-black flex items-center justify-center">
+            <div className="text-center">
+              <CheckCircle2 className="w-16 h-16 text-pink-500 mx-auto mb-4" />
+              <h2 className="text-2xl text-white">Generating Link...</h2>
+            </div>
+          </motion.div>
         )}
 
-        <p className="text-lg font-semibold text-gray-700">{message}</p>
-      </motion.div>
-    </div>
+        {/* 🔥 Result Screen */}
+        {generatedLink && (
+          <motion.div className="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center px-4">
+            
+            <CheckCircle2 className="w-16 h-16 text-green-400 mb-4" />
+
+            <h2 className="text-2xl text-white mb-6 text-center">
+              Bouquet Ready 🎉
+            </h2>
+
+            <div className="flex items-center gap-2 bg-white/10 p-3 rounded-lg w-full max-w-md">
+              <input
+                readOnly
+                value={generatedLink}
+                className="bg-transparent text-white w-full outline-none text-sm"
+              />
+
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(generatedLink);
+                  alert("Copied!");
+                }}
+                className="bg-pink-500 px-4 py-2 rounded text-white"
+              >
+                Copy
+              </button>
+            </div>
+
+            <button
+              onClick={() => navigate('/')}
+              className="mt-6 text-gray-400 hover:text-white"
+            >
+              Return Home
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 🔥 LEFT SIDE FORM */}
+      <div className="w-full max-w-md">
+        <h2 className="text-xl text-white mb-4">Personalize</h2>
+
+        <input
+          value={recipient}
+          onChange={(e) => setRecipient(e.target.value)}
+          placeholder="Recipient"
+          className="w-full p-2 mb-3 rounded"
+        />
+
+        <textarea
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          className="w-full p-2 mb-3 rounded"
+        />
+
+        <button
+          onClick={handleReveal}
+          className="w-full bg-white text-black p-3 rounded font-bold"
+        >
+          Send Bouquet
+        </button>
+      </div>
+
+      {/* 🔥 RIGHT SIDE PREVIEW */}
+      <div className="w-full max-w-md">
+        <h3 className="text-white mb-2">Preview</h3>
+
+        <div className={`p-6 rounded-xl border ${currentThemeClasses}`}>
+          {recipient && <h3 className="text-lg mb-2">Dear {recipient},</h3>}
+          <p>{typedMessage}</p>
+        </div>
+      </div>
+
+    </motion.div>
   );
 }
