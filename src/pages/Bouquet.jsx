@@ -1,1 +1,0 @@
-import Bouquet from "./pages/Bouquet";
