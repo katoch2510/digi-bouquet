@@ -13,7 +13,7 @@ export default function View() {
   useEffect(() => {
     if (dataParam) {
       try {
-        const decoded = JSON.parse(decodeURIComponent(window.atob(dataParam)));
+        const decoded = JSON.parse(decodeURIComponent(dataParam));
         setData(decoded);
       } catch(e) {
         console.error("Failed to decode bouquet link", e);
