@@ -16,10 +16,10 @@ function Flower3D({ position, seed, image, color }) {
    const texture = useTexture(safeImage);
    
    return (
-     <Float speed={2 + seed} rotationIntensity={0.5} floatIntensity={0.5} position={position}>
+     <Float speed={isMobile ? 1 : 2 + seed} rotationIntensity={isMobile ? 0.2 : 0.5} floatIntensity={isMobile ? 0.2 : 0.5} position={position}>
        <Billboard follow={true} lockX={false} lockY={false} lockZ={false}>
          <mesh>
-           <planeGeometry args={[2.8, 2.8]} />
+           <planeGeometry args={[isMobile ? 2.0 : 2.8, isMobile ? 2.0 : 2.8]} />
            <meshBasicMaterial map={texture} transparent={true} depthWrite={false} side={THREE.DoubleSide} alphaTest={0.01} />
          </mesh>
        </Billboard>
@@ -28,6 +28,8 @@ function Flower3D({ position, seed, image, color }) {
 }
 
 export default function ThreeBouquetViewer({ bouquet, isSharePage = false }) {
+   const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+   
    const getColorHex = (color) => {
       switch(color) {
          case 'pink': return '#ff00ff';
@@ -63,9 +65,9 @@ export default function ThreeBouquetViewer({ bouquet, isSharePage = false }) {
 
    return (
      <div className="w-full h-full absolute inset-0 overflow-hidden" style={{ touchAction: 'none' }}>
-       <Canvas camera={{ position: [0, 1.5, isSharePage ? 8.5 : 10], fov: 45 }} gl={{ antialias: true, alpha: true }}>
+       <Canvas camera={{ position: [0, 1.5, isSharePage ? 8.5 : 10], fov: 45 }} gl={{ antialias: !isMobile, alpha: true, powerPreference: isMobile ? 'low-power' : 'high-performance' }}>
           <ambientLight intensity={0.7} />
-          <pointLight position={[10, 10, 10]} intensity={2} />
+          <pointLight position={[10, 10, 10]} intensity={isMobile ? 1 : 2} />
           
           <OrbitControls 
             target={[0, 0.8, 0]}
@@ -73,8 +75,8 @@ export default function ThreeBouquetViewer({ bouquet, isSharePage = false }) {
             enableZoom={!isSharePage} 
             minDistance={4} 
             maxDistance={15}
-            autoRotate
-            autoRotateSpeed={1.0}
+            autoRotate={!isMobile}
+            autoRotateSpeed={isMobile ? 0 : 1.0}
             maxPolarAngle={Math.PI / 1.5}
           />
           

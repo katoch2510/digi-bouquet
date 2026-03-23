@@ -13,11 +13,7 @@ export default function Builder() {
 
   const handleAddFlower = (flower) => {
     if (bouquet.length >= 10) return; // Limit to 10 flowers
-    setBouquet(prev => [...prev, { 
-      ...flower, 
-      instanceId: Math.random().toString(36).substr(2, 9),
-      offsetX: Math.random() * 80 - 40
-    }]);
+    setBouquet(prev => [...prev, flower]);
   };
 
   const handleClear = () => setBouquet([]);

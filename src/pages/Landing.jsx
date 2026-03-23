@@ -12,6 +12,8 @@ export default function Landing() {
   const yText = useTransform(scrollYProgress, [0, 1], [0, 200]);
   const opacityText = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
 
+  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
   return (
     <motion.div 
       ref={containerRef}
@@ -22,7 +24,7 @@ export default function Landing() {
     >
       <div className="h-screen w-full flex flex-col items-center justify-center p-6 relative">
         <FloatingElement size="xl" color="purple" initialPosition={{ x: -250, y: -150 }} delay={0} />
-        <FloatingElement size="lg" color="pink" initialPosition={{ x: 300, y: 100 }} delay={1} />
+        {!isMobile && <FloatingElement size="lg" color="pink" initialPosition={{ x: 300, y: 100 }} delay={1} />}
 
         <motion.div style={{ y: yText, opacity: opacityText }} className="z-10 flex flex-col items-center">
           <motion.div className="mb-4 inline-flex items-center gap-2 px-4 py-2 rounded-full glass border-neonPink/30">

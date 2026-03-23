@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, Suspense } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import ThreeBouquetViewer from '../components/ThreeBouquetViewer';
 import FloatingElement from '../components/FloatingElement';
+
+const ThreeBouquetViewer = React.lazy(() => import('../components/ThreeBouquetViewer'));
 
 export default function View() {
   const [searchParams] = useSearchParams();
@@ -10,10 +11,14 @@ export default function View() {
   const [data, setData] = useState(null);
   const navigate = useNavigate();
 
+  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
   useEffect(() => {
     if (dataParam) {
       try {
-        const decoded = JSON.parse(decodeURIComponent(dataParam));
+        // ✅ decode base64 compressed data
+        const decompressed = decodeURIComponent(escape(atob(dataParam)));
+        const decoded = JSON.parse(decompressed);
         setData(decoded);
       } catch(e) {
         console.error("Failed to decode bouquet link", e);
@@ -45,7 +50,7 @@ export default function View() {
     <div className="min-h-screen flex flex-col items-center justify-center p-6 relative z-10 w-full">
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
          <FloatingElement delay={0} size="sm" color="pink" initialPosition={{x: '10vw', y: '20vh'}} />
-         <FloatingElement delay={2} size="md" color="purple" initialPosition={{x: '80vw', y: '15vh'}} />
+         {!isMobile && <FloatingElement delay={2} size="md" color="purple" initialPosition={{x: '80vw', y: '15vh'}} />}
       </div>
 
       <motion.div 
@@ -65,7 +70,9 @@ export default function View() {
         className={`w-[90%] md:max-w-md lg:max-w-lg aspect-[3/4.5] rounded-3xl flex flex-col items-center justify-start text-center border leading-relaxed border-2 relative overflow-hidden ${currentThemeClasses}`}
       >
         <div className="absolute inset-0 z-0 opacity-90 pointer-events-auto">
-           <ThreeBouquetViewer bouquet={bouquet} isSharePage={true} />
+           <Suspense fallback={<div className="absolute inset-0 flex items-center justify-center z-10"><div className="text-pink-600">Loading bouquet...</div></div>}>
+             <ThreeBouquetViewer bouquet={bouquet} isSharePage={true} />
+           </Suspense>
         </div>
         
         <div className="absolute inset-x-0 top-0 h-2/3 bg-gradient-to-b from-white/80 via-white/40 to-transparent z-10 pointer-events-none" />
